@@ -71,3 +71,31 @@ export function voicesFor(code: string): { own: Voice[]; borrowed: Voice[] } {
   const borrowed = lang.borrow.flatMap((t) => VOICES.filter((v) => v.tag === t));
   return { own, borrowed };
 }
+
+/** Text-to-speech models the app can speak with (ids must match the voice ids sent). */
+export const TTS_MODELS = [
+  { id: 'bulbul:v4-flash', label: 'Bulbul v4 Flash', sub: '222 voices · default' },
+  { id: 'bulbul:v3', label: 'Bulbul v3', sub: '37 voices' },
+] as const;
+
+// bulbul:v3 has 37 short speaker names; bulbul:v4-flash voice ids do not work on it.
+const V3_SPEAKERS: Record<Gender, readonly string[]> = {
+  female: ['dev', 'ishita', 'kavitha', 'kavya', 'neha', 'pooja', 'priya', 'ritu', 'roopa', 'rupali', 'shreya', 'shruti', 'simran', 'suhani', 'tanya'],
+  male: ['aayan', 'aditya', 'amit', 'anand', 'ashutosh', 'gokul', 'kabir', 'manan', 'mani', 'mohit', 'rahul', 'ratan', 'rehan', 'rohan', 'shubh', 'soham', 'sumit', 'sunny', 'tarun', 'varun', 'vijay'],
+};
+
+/**
+ * The speaker id to send for this TTS model. bulbul:v4-flash takes the voice id as it is;
+ * on bulbul:v3 the same persona name is used when v3 has it, otherwise a v3 voice of the
+ * same gender, picked from the id so that different characters stay different voices.
+ */
+export function speakerForModel(voiceId: string, model: string): string {
+  if (model !== 'bulbul:v3') return voiceId;
+  const name = voiceId.split('_')[0];
+  const gender = getVoice(voiceId)?.gender;
+  const pool: readonly string[] = gender ? V3_SPEAKERS[gender] : [...V3_SPEAKERS.female, ...V3_SPEAKERS.male];
+  if (pool.includes(name)) return name;
+  let hash = 0;
+  for (let i = 0; i < voiceId.length; i++) hash = (hash * 31 + voiceId.charCodeAt(i)) >>> 0;
+  return pool[hash % pool.length];
+}

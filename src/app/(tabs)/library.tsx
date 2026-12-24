@@ -8,7 +8,7 @@ import { getGenre } from '@/core/genres';
 import { getLanguage } from '@/core/voices';
 import { deleteStory, useLibrary, type SavedStory } from '@/lib/library';
 import { fmtTime, GradientButton, PressableScale, Title } from '@/ui/components';
-import { C, GRADIENTS, R, S } from '@/ui/theme';
+import { C, GRADIENTS, R, S, SQUIRCLE } from '@/ui/theme';
 
 const when = (ts: number) => {
   const d = new Date(ts);
@@ -85,8 +85,8 @@ const styles = StyleSheet.create({
   list: { padding: S.lg, paddingBottom: 120, flexGrow: 1 },
   head: { marginTop: S.md, marginBottom: S.lg },
   count: { color: C.faint, fontSize: 13, marginTop: S.xs },
-  card: { flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, borderRadius: R.lg, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, marginBottom: S.md },
-  cover: { width: 58, height: 58, borderRadius: R.md, backgroundColor: C.cardHi, alignItems: 'center', justifyContent: 'center' },
+  card: { flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, borderRadius: R.lg, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, marginBottom: S.md, ...SQUIRCLE },
+  cover: { width: 58, height: 58, borderRadius: R.md, backgroundColor: C.cardHi, alignItems: 'center', justifyContent: 'center', ...SQUIRCLE },
   coverEmoji: { fontSize: 28 },
   title: { color: C.text, fontSize: 17, fontWeight: '700', lineHeight: 22 },
   meta: { color: C.amber, fontSize: 13, marginTop: 4, fontWeight: '600' },

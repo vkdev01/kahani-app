@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { generateStory } from '../src/core/generate.ts';
 import { GENRES } from '../src/core/genres.ts';
 import { assignVoices, buildMessages, castingPool, parseScript } from '../src/core/script.ts';
-import { getVoice, LANGUAGES, VOICES, voicesFor } from '../src/core/voices.ts';
+import { tts } from '../src/core/sarvam.ts';
+import { getVoice, LANGUAGES, speakerForModel, VOICES, voicesFor } from '../src/core/voices.ts';
 import { buildWav, durationSeconds, joinWavs, parseWav } from '../src/core/wav.ts';
 
 const tone = (samples: number, value = 1000) => {
@@ -148,4 +149,28 @@ test('generateStory runs the whole pipeline with Sarvam stubbed', async () => {
   assert.equal(calls.filter((c) => c === '/text-to-speech').length, 3);
   assert.deepEqual([...new Set(stages)], ['writing', 'voicing', 'mixing', 'done']);
   assert.ok(Math.abs(story.seconds - (0.3 + 0.35 * 2)) < 1e-9);
+});
+
+test('bulbul:v3 gets a v3 speaker name; v4-flash keeps the voice id', () => {
+  assert.equal(speakerForModel('roopa_hi_narration', 'bulbul:v4-flash'), 'roopa_hi_narration');
+  assert.equal(speakerForModel('roopa_hi_narration', 'bulbul:v3'), 'roopa');
+  assert.equal(speakerForModel('ritu_hi_kids', 'bulbul:v3'), 'ritu');
+  // A v4-only persona falls back to a v3 voice, the same one every time.
+  const fallback = speakerForModel('kunal_hi_kids', 'bulbul:v3');
+  assert.equal(fallback, speakerForModel('kunal_hi_kids', 'bulbul:v3'));
+  assert.ok(!fallback.includes('_'));
+  // Different characters do not all collapse onto one v3 voice.
+  const ids = ['kunal_hi_kids', 'chhavi_hi_kids', 'kabir_hi_conversational', 'simran_hi_conversation'];
+  assert.ok(new Set(ids.map((id) => speakerForModel(id, 'bulbul:v3'))).size >= 2);
+});
+
+test('tts sends the mapped speaker when the voice model is bulbul:v3', async () => {
+  let sent: any;
+  const fetchImpl = (async (_url: string, init: any) => {
+    sent = JSON.parse(init.body);
+    return new Response(JSON.stringify({ audios: [btoa(String.fromCharCode(...tone(2400)))] }));
+  }) as typeof fetch;
+  await tts({ apiKey: 'k', fetchImpl, ttsModel: 'bulbul:v3' }, 'नमस्ते', { languageCode: 'hi-IN', speaker: 'roopa_hi_narration' });
+  assert.equal(sent.model, 'bulbul:v3');
+  assert.equal(sent.speaker, 'roopa');
 });

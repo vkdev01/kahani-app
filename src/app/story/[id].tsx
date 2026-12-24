@@ -11,8 +11,8 @@ import { getLanguage, getVoice } from '@/core/voices';
 import { downloadStory, shareStory } from '@/lib/export';
 import { cancelStory, startStory, useJob } from '@/lib/jobs';
 import { deleteStory, storyAudioUri, useStory, type SavedStory } from '@/lib/library';
-import { Banner, Card, fmtTime, GhostButton, GradientButton, PressableScale, ProgressBar, tap } from '@/ui/components';
-import { C, F, GRADIENTS, R, S, SPEAKER_COLORS } from '@/ui/theme';
+import { Banner, fmtTime, GhostButton, Glass, GradientButton, PressableScale, ProgressBar, tap } from '@/ui/components';
+import { C, F, GRADIENTS, R, S, SPEAKER_COLORS, SQUIRCLE } from '@/ui/theme';
 
 // Opened from a link or after a reload there is no screen to go back to.
 const closeScreen = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -242,7 +242,7 @@ function Player({ story }: { story: SavedStory }) {
       </ScrollView>
 
       <Animated.View entering={FadeInUp.duration(400)}>
-        <Card style={styles.dock}>
+        <Glass style={styles.dock}>
           <Pressable
             onLayout={(e) => setBarWidth(e.nativeEvent.layout.width || 1)}
             onPress={(e) => seek((e.nativeEvent.locationX / barWidth) * duration)}
@@ -273,7 +273,7 @@ function Player({ story }: { story: SavedStory }) {
               <Text style={styles.smallText}>⤓</Text>
             </Pressable>
           </View>
-        </Card>
+        </Glass>
       </Animated.View>
     </View>
   );
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   genTitle: { color: C.text, fontSize: 26, fontWeight: '800', fontFamily: F.serif, textAlign: 'center', marginTop: S.lg },
   stage: { color: C.sub, fontSize: 14, marginTop: S.sm, textAlign: 'center' },
   genLineWrap: { width: '100%', marginTop: S.md },
-  genLine: { padding: S.md, borderRadius: R.md, backgroundColor: C.card },
+  genLine: { padding: S.md, borderRadius: R.md, backgroundColor: C.card, ...SQUIRCLE },
   genSpeaker: { color: C.amber, fontSize: 12, fontWeight: '700', marginBottom: 2 },
   genText: { color: C.sub, fontSize: 14, lineHeight: 20 },
   playerScroll: { paddingHorizontal: S.lg, paddingBottom: S.xl },
@@ -303,12 +303,12 @@ const styles = StyleSheet.create({
   castChip: { borderWidth: 1, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 6 },
   castName: { fontSize: 13, fontWeight: '700' },
   castVoice: { color: C.faint, fontSize: 11 },
-  line: { paddingVertical: S.md, paddingHorizontal: S.md, borderRadius: R.md, marginBottom: 4, borderLeftWidth: 3, borderLeftColor: 'transparent' },
+  line: { paddingVertical: S.md, paddingHorizontal: S.md, borderRadius: R.md, marginBottom: 4, borderLeftWidth: 3, borderLeftColor: 'transparent', ...SQUIRCLE },
   lineOn: { backgroundColor: 'rgba(255,181,71,0.10)', borderLeftColor: C.amber },
   lineSpeaker: { fontSize: 12, fontWeight: '800', marginBottom: 3, textTransform: 'uppercase', letterSpacing: 0.6 },
   lineText: { color: C.sub, fontSize: 18, lineHeight: 28 },
   narration: { fontFamily: F.serif },
-  dock: { marginHorizontal: S.md, marginBottom: S.sm, paddingVertical: S.md },
+  dock: { marginHorizontal: S.md, marginBottom: S.sm, paddingVertical: S.md, paddingHorizontal: S.lg, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, overflow: 'hidden', ...SQUIRCLE },
   times: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
   time: { color: C.faint, fontSize: 12, fontVariant: ['tabular-nums'] },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: S.xs },

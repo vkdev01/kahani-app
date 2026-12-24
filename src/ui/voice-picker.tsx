@@ -1,14 +1,14 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getLanguage, voicesFor, type Gender, type Voice } from '@/core/voices';
 import { previewUri } from '@/lib/preview';
 
-import { Chip, PressableScale, tap } from './components';
-import { C, R, S } from './theme';
+import { Chip, Glass, PressableScale, tap } from './components';
+import { C, R, S, SQUIRCLE } from './theme';
 
 type Row = { kind: 'header'; title: string } | { kind: 'voice'; voice: Voice; borrowed: boolean } | { kind: 'auto' };
 
@@ -83,7 +83,8 @@ export function VoicePicker({
     <Modal visible={visible} transparent animationType="none" onRequestClose={close}>
       <Animated.View entering={FadeIn.duration(200)} style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close" />
-        <Animated.View entering={SlideInDown.springify().damping(18)} style={[styles.sheet, { paddingBottom: insets.bottom + S.md }]}>
+        <Animated.View entering={SlideInDown.duration(240).easing(Easing.out(Easing.cubic))} style={[styles.sheet, { paddingBottom: insets.bottom + S.md }]}>
+          <Glass style={[StyleSheet.absoluteFill, styles.sheetGlass]} />
           <View style={styles.grabber} />
           <View style={styles.head}>
             <Text style={styles.title}>{title}</Text>
@@ -145,7 +146,8 @@ export function VoicePicker({
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(3,5,15,0.6)', justifyContent: 'flex-end' },
-  sheet: { maxHeight: '82%', backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: C.line, paddingHorizontal: S.lg },
+  sheet: { maxHeight: '82%', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: C.line, paddingHorizontal: S.lg, ...SQUIRCLE },
+  sheetGlass: { borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginTop: S.sm, marginBottom: S.md },
   head: { flexDirection: 'row', alignItems: 'center', marginBottom: S.md },
   title: { flex: 1, color: C.text, fontSize: 20, fontWeight: '800' },
@@ -153,7 +155,7 @@ const styles = StyleSheet.create({
   filters: { flexDirection: 'row', gap: S.sm, marginBottom: S.md },
   error: { color: C.red, marginBottom: S.sm },
   header: { color: C.faint, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, marginTop: S.md, marginBottom: S.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, borderRadius: R.md, marginBottom: 6, backgroundColor: C.card, borderWidth: 1, borderColor: 'transparent' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, borderRadius: R.md, marginBottom: 6, backgroundColor: 'rgba(20,26,58,0.72)', borderWidth: 1, borderColor: 'transparent', ...SQUIRCLE },
   rowOn: { borderColor: C.amber, backgroundColor: 'rgba(255,181,71,0.10)' },
   avatar: { fontSize: 24 },
   name: { color: C.text, fontSize: 16, fontWeight: '700' },

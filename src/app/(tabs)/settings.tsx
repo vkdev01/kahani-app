@@ -6,17 +6,20 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DEFAULT_CHAT_MODEL, DEFAULT_TTS_MODEL, verifyKey } from '@/core/sarvam';
-import { LANGUAGES } from '@/core/voices';
+import { LANGUAGES, TTS_MODELS } from '@/core/voices';
 import { deleteAllStories, libraryBytes, useLibrary } from '@/lib/library';
 import { maskKey, saveApiKey, savePrefs, sarvamConfig, useSettings } from '@/lib/settings';
 import { Card, Chip, GhostButton, GradientButton, Section, Title } from '@/ui/components';
-import { C, GRADIENTS, R, S } from '@/ui/theme';
+import { C, GRADIENTS, S } from '@/ui/theme';
 
 type Check = { state: 'idle' } | { state: 'checking' } | { state: 'ok' } | { state: 'error'; message: string };
 
 const CHAT_MODELS = [
   { id: DEFAULT_CHAT_MODEL, label: 'Sarvam 105B Chat', sub: 'fast · default' },
   { id: 'sarvam-105b', label: 'Sarvam 105B', sub: 'thinks first · slower' },
+  { id: 'glm5.3-flash', label: 'GLM 5.3 Flash', sub: 'open-weight · thinks first' },
+  { id: 'deepseekv4.1-flash-1214', label: 'DeepSeek v4.1 Flash', sub: 'open-weight · thinks first' },
+  { id: 'gemma4', label: 'Gemma 4', sub: 'open-weight' },
 ];
 
 export default function SettingsScreen() {
@@ -26,7 +29,7 @@ export default function SettingsScreen() {
   const [editing, setEditing] = useState(!apiKey);
   const [reveal, setReveal] = useState(false);
   const [check, setCheck] = useState<Check>({ state: 'idle' });
-  const [ttsDraft, setTtsDraft] = useState(prefs.ttsModel);
+  const ttsModel = prefs.ttsModel || DEFAULT_TTS_MODEL;
 
   const saveKey = async () => {
     const key = draft.trim();
@@ -125,18 +128,18 @@ export default function SettingsScreen() {
               </View>
             </Section>
 
-            <Section title="Voice model" hint={`Leave empty for ${DEFAULT_TTS_MODEL}. The voice list is made for that model; another model must accept the same voice ids.`}>
-              <TextInput
-                value={ttsDraft}
-                onChangeText={setTtsDraft}
-                onEndEditing={() => savePrefs({ ttsModel: ttsDraft.trim() })}
-                placeholder={DEFAULT_TTS_MODEL}
-                placeholderTextColor={C.faint}
-                autoCapitalize="none"
-                autoCorrect={false}
-                style={styles.input}
-                accessibilityLabel="Voice model id"
-              />
+            <Section title="Voice model" hint="Bulbul v4 Flash has 222 voices; v3 has 37, so on v3 each voice uses the closest v3 voice of the same gender.">
+              <View style={styles.wrap}>
+                {TTS_MODELS.map((m) => (
+                  <Chip
+                    key={m.id}
+                    label={m.label}
+                    sub={m.sub}
+                    selected={ttsModel === m.id}
+                    onPress={() => savePrefs({ ttsModel: m.id === DEFAULT_TTS_MODEL ? '' : m.id })}
+                  />
+                ))}
+              </View>
             </Section>
 
             <Section title="Storage">
@@ -172,7 +175,6 @@ const styles = StyleSheet.create({
   ok: { color: C.green, marginTop: S.md, fontWeight: '600' },
   err: { color: C.red, marginTop: S.md, lineHeight: 20 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: S.sm },
-  input: { color: C.text, fontSize: 15, paddingHorizontal: S.lg, paddingVertical: 12, borderRadius: R.pill, backgroundColor: C.card, borderWidth: 1, borderColor: C.line },
   storage: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   storageText: { color: C.text, fontSize: 15 },
   footer: { color: C.faint, fontSize: 12, textAlign: 'center', marginTop: S.lg, lineHeight: 18 },

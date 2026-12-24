@@ -1,8 +1,13 @@
 /** Direct Sarvam API calls with the user's own key (no backend). Works in React Native and Node. */
 
+import { speakerForModel } from './voices.ts';
+
 export const SARVAM_BASE_URL = 'https://api.sarvam.ai';
 export const DEFAULT_CHAT_MODEL = 'sarvam-105b-conversations';
 export const DEFAULT_TTS_MODEL = 'bulbul:v4-flash';
+
+/** Models that think before answering: they get a bigger token budget and a short effort. */
+const REASONING_MODELS = new Set(['sarvam-105b', 'glm5.3-flash', 'deepseekv4.1-flash-1214', 'deepseekv4.1-flash-1017']);
 
 export class SarvamError extends Error {
   status: number;
@@ -61,8 +66,8 @@ export async function chat(
   opts: { maxTokens?: number; temperature?: number } = {},
 ): Promise<string> {
   const model = cfg.chatModel || DEFAULT_CHAT_MODEL;
-  // sarvam-105b reasons first, and reasoning tokens count against max_tokens.
-  const reasoning = model === 'sarvam-105b';
+  // Reasoning models think first, and reasoning tokens count against max_tokens.
+  const reasoning = REASONING_MODELS.has(model);
   const data = await post(cfg, '/v2/chat/completions', {
     model,
     messages,
@@ -91,11 +96,12 @@ export async function tts(
   text: string,
   opts: { languageCode: string; speaker: string; sampleRate?: number },
 ): Promise<Uint8Array> {
+  const model = cfg.ttsModel || DEFAULT_TTS_MODEL;
   const data = await post(cfg, '/text-to-speech', {
     text,
     language_code: opts.languageCode,
-    speaker: opts.speaker,
-    model: cfg.ttsModel || DEFAULT_TTS_MODEL,
+    speaker: speakerForModel(opts.speaker, model),
+    model,
     output_audio_codec: 'wav',
     speech_sample_rate: opts.sampleRate ?? 24000,
   });

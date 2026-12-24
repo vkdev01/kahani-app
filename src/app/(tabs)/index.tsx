@@ -10,7 +10,7 @@ import { getLanguage, getVoice, LANGUAGES } from '@/core/voices';
 import { startStory } from '@/lib/jobs';
 import { savePrefs, useSettings } from '@/lib/settings';
 import { Banner, Chip, GradientButton, PressableScale, Section, Title } from '@/ui/components';
-import { C, GRADIENTS, R, S } from '@/ui/theme';
+import { C, GRADIENTS, R, S, SQUIRCLE } from '@/ui/theme';
 import { VoicePicker } from '@/ui/voice-picker';
 
 type Mode = 'prompt' | 'build';
@@ -211,10 +211,10 @@ const styles = StyleSheet.create({
   segmentText: { color: C.sub, fontWeight: '700', fontSize: 15 },
   row: { gap: S.sm, paddingRight: S.lg },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: S.sm },
-  prompt: { minHeight: 110, color: C.text, fontSize: 16, lineHeight: 23, padding: S.lg, borderRadius: R.lg, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, textAlignVertical: 'top' },
-  input: { marginTop: S.md, color: C.text, fontSize: 15, paddingHorizontal: S.lg, paddingVertical: 12, borderRadius: R.pill, backgroundColor: C.card, borderWidth: 1, borderColor: C.line },
+  prompt: { minHeight: 110, color: C.text, fontSize: 16, lineHeight: 23, padding: S.lg, borderRadius: R.lg, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, textAlignVertical: 'top', ...SQUIRCLE },
+  input: { marginTop: S.md, color: C.text, fontSize: 15, paddingHorizontal: S.lg, paddingVertical: 12, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, ...SQUIRCLE },
   voices: { gap: S.sm },
-  voiceRow: { flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.line },
+  voiceRow: { flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, ...SQUIRCLE },
   voiceIcon: { fontSize: 20 },
   voiceLabel: { color: C.sub, fontSize: 14, width: 92 },
   voiceValue: { flex: 1, color: C.text, fontSize: 15, fontWeight: '600', textTransform: 'capitalize' },

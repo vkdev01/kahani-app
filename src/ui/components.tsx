@@ -1,4 +1,6 @@
 import * as Haptics from 'expo-haptics';
+import { BlurView } from 'expo-blur';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, type ReactNode } from 'react';
 import {
@@ -22,7 +24,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { C, F, GRADIENTS, R, S } from './theme';
+import { C, F, GRADIENTS, R, S, SQUIRCLE } from './theme';
 
 export const tap = () => {
   if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
@@ -47,11 +49,11 @@ export function PressableScale({
       {...rest}
       style={[style, animated, rest.disabled ? { opacity: 0.5 } : null]}
       onPressIn={(e) => {
-        scale.set(withSpring(scaleTo, { damping: 18, stiffness: 320 }));
+        scale.set(withSpring(scaleTo, { damping: 26, stiffness: 320, mass: 0.6 }));
         rest.onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.set(withSpring(1, { damping: 14, stiffness: 260 }));
+        scale.set(withSpring(1, { damping: 24, stiffness: 300, mass: 0.6 }));
         rest.onPressOut?.(e);
       }}
       onPress={(e) => {
@@ -139,6 +141,28 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   );
 }
 
+const liquidGlass = isLiquidGlassAvailable();
+
+/**
+ * Frosted glass surface. On iOS 26+ this is the native Liquid Glass material;
+ * everywhere else it is a blurred, translucent panel so the look survives on Android and web.
+ * Renders behind its children, so give it a `style` that fills the surface you are building.
+ */
+export function Glass({ children, style, intensity = 30 }: { children?: ReactNode; style?: StyleProp<ViewStyle>; intensity?: number }) {
+  if (liquidGlass) {
+    return (
+      <GlassView glassEffectStyle="regular" tintColor="rgba(11,16,38,0.55)" style={style}>
+        {children}
+      </GlassView>
+    );
+  }
+  return (
+    <BlurView intensity={intensity} tint="dark" blurMethod="dimezisBlurViewSdk31Plus" style={style}>
+      {children}
+    </BlurView>
+  );
+}
+
 export function ProgressBar({ value, height = 8, color = C.amber, animate = true }: { value: number; height?: number; color?: string; animate?: boolean }) {
   const v = useSharedValue(value);
   useEffect(() => {
@@ -179,20 +203,20 @@ const styles = StyleSheet.create({
   gradientBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm, paddingVertical: 17, borderRadius: R.pill },
   gradientIcon: { fontSize: 18 },
   gradientLabel: { color: '#1A1030', fontSize: 17, fontWeight: '800', letterSpacing: 0.2 },
-  ghost: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, paddingHorizontal: S.lg, borderRadius: R.pill, borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
+  ghost: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, paddingHorizontal: S.lg, borderRadius: R.pill, borderWidth: 1, borderColor: C.line, backgroundColor: C.card, ...SQUIRCLE },
   ghostIcon: { color: C.text, fontSize: 15 },
   ghostLabel: { color: C.text, fontSize: 15, fontWeight: '600' },
-  chip: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: R.pill, borderWidth: 1, alignItems: 'center' },
+  chip: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: R.md, borderWidth: 1, alignItems: 'center', ...SQUIRCLE },
   chipLabel: { color: C.sub, fontSize: 15, fontWeight: '600' },
   chipSub: { color: C.faint, fontSize: 11, marginTop: 1 },
   section: { marginBottom: S.xl },
   sectionHead: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: S.md },
   sectionTitle: { color: C.text, fontSize: 17, fontWeight: '700' },
   sectionHint: { color: C.faint, fontSize: 13, marginTop: 2 },
-  card: { borderRadius: R.lg, padding: S.lg, borderWidth: 1, borderColor: C.line },
+  card: { borderRadius: R.lg, padding: S.lg, borderWidth: 1, borderColor: C.line, ...SQUIRCLE },
   track: { backgroundColor: C.line, overflow: 'hidden', width: '100%' },
   title: { color: C.text, fontSize: 34, fontWeight: '800', fontFamily: F.serif },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, borderRadius: R.md, backgroundColor: 'rgba(140,124,255,0.16)', borderWidth: 1, borderColor: 'rgba(140,124,255,0.4)', marginBottom: S.lg },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, borderRadius: R.md, backgroundColor: 'rgba(140,124,255,0.16)', borderWidth: 1, borderColor: 'rgba(140,124,255,0.4)', marginBottom: S.lg, ...SQUIRCLE },
   bannerError: { backgroundColor: 'rgba(255,107,107,0.14)', borderColor: 'rgba(255,107,107,0.45)' },
   bannerText: { color: C.text, flex: 1, fontSize: 14, lineHeight: 20 },
   bannerAction: { color: C.amber, fontWeight: '700', fontSize: 14 },

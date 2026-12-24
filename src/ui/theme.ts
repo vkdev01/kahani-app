@@ -29,6 +29,9 @@ export const SPEAKER_COLORS = ['#8C7CFF', '#4FD1C5', '#FF7AA8', '#FFB547', '#7CC
 export const R = { sm: 10, md: 16, lg: 24, pill: 999 } as const;
 export const S = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
+/** Squircle corners: iOS draws the continuous (superellipse) curve; Android ignores it. */
+export const SQUIRCLE = { borderCurve: 'continuous' } as const;
+
 export const F = {
   serif: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }),
 };

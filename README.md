@@ -11,7 +11,7 @@ A React Native (Expo) app that writes children's stories in **11 Indian language
 - **Create**: type an idea, or build one from language, genre, theme, length and age. Pick the narrator and up to 3 character voices (with previews), or let Kahani cast them.
 - **Story**: live progress while it's written and voiced, then a player that highlights and follows the line being spoken. Tap any line to jump to it. ±10s, 0.85×/1×/1.15× speed, **Download** and **Share**.
 - **Library**: every story is saved on the phone and plays offline.
-- **Settings**: your Sarvam API key (checked, then stored in the phone's secure keychain), default language, story-writer model, voice model, storage.
+- **Settings**: your Sarvam API key (checked, then stored in the phone's secure keychain), default language, story-writer model (5 options), voice model (v4-flash or v3), storage.
 
 There is no backend. The app calls `api.sarvam.ai` directly with the key the user enters, and the key never leaves the device except in those requests.
 
@@ -34,7 +34,7 @@ Hindi, English, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, P
 
 - Malayalam and Odia have no voices of their own in this SDK version, so they borrow voices from related languages (Telugu/Kannada/Tamil, and Bengali/Hindi). `bulbul:v4-flash` speaks the text correctly with them.
 - Auto-casting prefers voices that fit the genre (kids and story voices for bedtime, suspense voices only for mystery) and the gender the script asks for, borrowing from a related language before breaking gender (Tamil and Punjabi have only male voices).
-- Voice ids are model-specific. If you change **Settings → Voice model**, the new model must accept the same ids.
+- Voice ids are model-specific. **Settings → Voice model** offers bulbul:v4-flash (222 voices) and bulbul:v3 (37 voices); on v3 the app sends the same persona name when v3 has it, otherwise the closest v3 voice of the same gender.
 
 ## How a story is made
 
