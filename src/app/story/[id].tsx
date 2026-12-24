@@ -142,7 +142,11 @@ function Player({ story }: { story: SavedStory }) {
   }, [current, status.playing]);
 
   useEffect(() => {
-    if (status.didJustFinish) player.seekTo(0);
+    // Rewind but stay paused; on Android seekTo() alone resumes playback, so the story looped.
+    if (status.didJustFinish) {
+      player.pause();
+      player.seekTo(0);
+    }
   }, [status.didJustFinish, player]);
 
   const toggle = () => {
