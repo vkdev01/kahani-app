@@ -37,6 +37,8 @@ test('parse throws when nothing is tagged', () => {
 });
 
 test('splits tags run together on one line and maps a garbled narrator tag', () => {
+  const { lines: leaked } = parseScript('[narrator] Mira and Leo. |f They lived in a rocket.');
+  assert.equal(leaked[0].text, 'Mira and Leo. They lived in a rocket.');
   const { title, lines } = parseScript('[title] കഥ [narrator] ഒന്ന്. [ചിന്നു|m] രണ്ട്. [narrേറ്റർ|m] മൂന്ന്.');
   assert.equal(title, 'കഥ');
   assert.deepEqual(
@@ -101,6 +103,21 @@ test('prompt carries language, genre, length, prompt and theme', () => {
   assert.match(sys.content, new RegExp(GENRES.find((g) => g.id === 'mystery')!.guidance.slice(0, 20)));
   assert.match(sys.content, /about 7 years old/);
   assert.equal(user.content, 'Story idea: A cat detective\nTheme: Lost kite');
+});
+
+test('a written idea leads over the genre; without one there is no such instruction', () => {
+  const withIdea = buildMessages({ language: 'en-IN', genre: 'auto', length: 'short', prompt: 'a horror story of a zombie' });
+  assert.match(withIdea[0].content, /It comes first: keep its characters, setting, plot and tone/);
+  assert.match(withIdea[0].content, /^You write stories for an audio/);
+  assert.equal(withIdea[1].content, 'Story idea: a horror story of a zombie');
+  const built = buildMessages({ language: 'en-IN', genre: 'bedtime', length: 'short', theme: 'Kindness' });
+  assert.doesNotMatch(built[0].content, /It comes first/);
+  assert.match(built[0].content, /^You write bedtime stories/);
+});
+
+test('spooky casts suspense voices; bedtime still never does', () => {
+  assert.ok(castingPool('hi-IN', 'spooky').slice(0, 3).some((v) => v.style.includes('suspense')));
+  assert.ok(!castingPool('hi-IN', 'bedtime').some((v) => v.style.includes('suspense')));
 });
 
 test('joins WAVs with gaps and reports start times', () => {

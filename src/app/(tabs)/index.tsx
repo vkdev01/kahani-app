@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { GENRES, getGenre, LENGTHS, type LengthId } from '@/core/genres';
+import { BUILD_GENRES, GENRES, getGenre, LENGTHS, type LengthId } from '@/core/genres';
 import { getLanguage, getVoice, LANGUAGES } from '@/core/voices';
 import { startStory } from '@/lib/jobs';
 import { savePrefs, useSettings } from '@/lib/settings';
@@ -19,7 +19,7 @@ const MAX_CHARACTERS = 3;
 
 export default function CreateScreen() {
   const { apiKey, prefs } = useSettings();
-  const [mode, setMode] = useState<Mode>('build');
+  const [mode, setModeState] = useState<Mode>('build');
   const [genre, setGenre] = useState('bedtime');
   const [theme, setTheme] = useState<string>();
   const [customTheme, setCustomTheme] = useState('');
@@ -35,6 +35,13 @@ export default function CreateScreen() {
   const g = getGenre(genre);
   const chosenTheme = customTheme.trim() || theme;
   const canGo = !!apiKey && (mode === 'build' || prompt.trim().length > 2);
+
+  // A written idea should lead, so Quick idea starts on "From my idea"; Build has no such option.
+  const setMode = (m: Mode) => {
+    setModeState(m);
+    if (m === 'prompt') setGenre('auto');
+    else if (genre === 'auto') setGenre('bedtime');
+  };
 
   const changeLanguage = (code: string) => {
     setNarrator(undefined);
@@ -88,7 +95,7 @@ export default function CreateScreen() {
 
             {mode === 'prompt' ? (
               <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(150)}>
-                <Section title="What should the story be about?" hint="Write in any language. Genre and voices below still apply.">
+                <Section title="What should the story be about?" hint="Write in any language. Your idea sets the story; pick a genre only to steer the mood.">
                   <TextInput
                     value={prompt}
                     onChangeText={setPrompt}
@@ -112,7 +119,7 @@ export default function CreateScreen() {
 
             <Section title="Genre" delay={120}>
               <View style={styles.wrap}>
-                {GENRES.map((x) => (
+                {(mode === 'prompt' ? GENRES : BUILD_GENRES).map((x) => (
                   <Chip key={x.id} label={`${x.emoji} ${x.label}`} selected={x.id === genre} onPress={() => { setGenre(x.id); setTheme(undefined); }} />
                 ))}
               </View>

@@ -14,6 +14,15 @@ const NO_DARK = ['suspense', 'recovery', 'banking', 'insurance', 'kyc', 'sales',
 
 export const GENRES: Genre[] = [
   {
+    id: 'auto',
+    label: 'From my idea',
+    emoji: '✨',
+    guidance: 'Match the tone, mood and kind of story the idea asks for (funny, spooky, epic, gentle, and so on).',
+    prefer: ['stories', 'narration', 'character', 'kids', 'conversational', 'conversation'],
+    avoid: ['recovery', 'banking', 'insurance', 'kyc', 'sales', 'market'],
+    themes: [],
+  },
+  {
     id: 'bedtime',
     label: 'Bedtime',
     emoji: '🌙',
@@ -67,7 +76,19 @@ export const GENRES: Genre[] = [
     avoid: ['recovery', 'banking', 'insurance', 'kyc', 'sales', 'market'],
     themes: ['The missing laddoo', 'Footprints in the garden', 'The secret attic', 'Who rang the temple bell?', 'The vanishing kite'],
   },
+  {
+    id: 'spooky',
+    label: 'Spooky',
+    emoji: '👻',
+    guidance: 'Eerie and suspenseful, with real chills, creepy sounds and a scary twist, pitched to the listener’s age. No gore or graphic violence.',
+    prefer: ['suspense', 'stories', 'character', 'narration', 'latenight'],
+    avoid: ['recovery', 'banking', 'insurance', 'kyc', 'sales', 'market', 'kids', 'reels'],
+    themes: ['The haunted haveli', 'The zombie next door', 'Ghost on the night train', 'The whispering well', 'The midnight doll'],
+  },
 ];
+
+/** Genres offered when building a story from options ('auto' only makes sense with a written idea). */
+export const BUILD_GENRES = GENRES.filter((g) => g.id !== 'auto');
 
 export const LENGTHS = {
   short: { label: 'Short', lines: '8 to 12', words: '90 to 140' },
@@ -78,4 +99,4 @@ export const LENGTHS = {
 export type LengthId = keyof typeof LENGTHS;
 
 const BY_ID = new Map(GENRES.map((g) => [g.id, g]));
-export const getGenre = (id: string): Genre => BY_ID.get(id) ?? GENRES[0];
+export const getGenre = (id: string): Genre => BY_ID.get(id) ?? BUILD_GENRES[0];

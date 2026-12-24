@@ -63,8 +63,16 @@ export function buildMessages(req: StoryRequest): { role: 'system' | 'user'; con
   const genre = getGenre(req.genre);
   const length = LENGTHS[req.length];
   const maxChars = req.maxCharacters ?? 3;
+  const idea = req.prompt?.trim();
+  const opener =
+    genre.id === 'auto'
+      ? 'You write stories for an audio storytelling app called Kahani.'
+      : `You write ${genre.label.toLowerCase()} stories for an audio storytelling app called Kahani.`;
   const system = [
-    `You write ${genre.label.toLowerCase()} stories for children for an audio app called Kahani.`,
+    opener,
+    idea
+      ? 'The listener gave a story idea. It comes first: keep its characters, setting, plot and tone, even when they differ from the genre. Use the genre only for what the idea leaves open.'
+      : '',
     '',
     `Write the whole story in ${lang.name} (${lang.native}), in its own script.`,
     'Reply with ONLY the tagged script, one line per utterance, and nothing else: no markdown, no notes, no numbering.',
@@ -80,13 +88,13 @@ export function buildMessages(req: StoryRequest): { role: 'system' | 'user'; con
     `- Tone: ${genre.guidance}`,
     '- Write numbers as words and keep sentences short and easy to read aloud.',
     '- Do not use any other square brackets, tags, emojis or stage directions.',
-    req.age ? `- The listener is about ${req.age} years old.` : '',
+    req.age ? `- The listener is about ${req.age} years old; keep content right for that age.` : '- Keep it suitable for a family audience.',
   ]
-    .filter((l) => l !== '')
+    .filter((l, i, all) => l !== '' || (i > 0 && all[i - 1] !== ''))
     .join('\n');
 
   const parts: string[] = [];
-  if (req.prompt?.trim()) parts.push(`Story idea: ${req.prompt.trim()}`);
+  if (idea) parts.push(`Story idea: ${idea}`);
   if (req.theme?.trim()) parts.push(`Theme: ${req.theme.trim()}`);
   if (!parts.length) parts.push('Choose your own idea that fits the genre.');
   return [
@@ -118,7 +126,8 @@ export function parseScript(raw: string): { title: string; lines: ScriptLine[] }
     const m = TAG_RE.exec(line);
     if (m) {
       const [speaker, gender] = splitTag(m[1]);
-      const body = m[2].trim();
+      // Models occasionally leak a voice hint ("|f") into the spoken text.
+      const body = m[2].replace(/\s*\|\s*[fm]\b/gi, '').trim();
       if (isTitle(speaker)) {
         if (!title) title = body;
         continue;
