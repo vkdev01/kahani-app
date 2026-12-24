@@ -106,7 +106,7 @@ export function VoicePicker({
               if (item.kind === 'auto') {
                 const on = !selected;
                 return (
-                  <PressableScale onPress={() => { onSelect(undefined); close(); }} style={[styles.row, on && styles.rowOn]}>
+                  <PressableScale onPress={() => { onSelect(undefined); close(); }} style={[styles.row, on && styles.rowOn]} accessibilityLabel={autoLabel} accessibilityState={{ selected: on }}>
                     <Text style={styles.avatar}>✨</Text>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{autoLabel}</Text>
@@ -120,7 +120,7 @@ export function VoicePicker({
               const on = selected === v.id;
               const isPlaying = playingId === v.id && status.playing;
               return (
-                <PressableScale onPress={() => { onSelect(v.id); close(); }} style={[styles.row, on && styles.rowOn]} scaleTo={0.98}>
+                <PressableScale onPress={() => { onSelect(v.id); close(); }} style={[styles.row, on && styles.rowOn]} scaleTo={0.98} accessibilityLabel={`${v.name}, ${v.style || 'general'}${item.borrowed ? `, ${v.tag} voice` : ''}`} accessibilityState={{ selected: on }}>
                   <Text style={styles.avatar}>{v.gender === 'female' ? '👩' : v.gender === 'male' ? '👨' : '🙂'}</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.name}>

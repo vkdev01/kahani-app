@@ -26,7 +26,7 @@ export default function StoryScreen() {
     <LinearGradient colors={GRADIENTS.night} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <View style={styles.topBar}>
-          <Pressable onPress={closeScreen} hitSlop={12} accessibilityLabel="Close">
+          <Pressable onPress={closeScreen} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
             <Text style={styles.close}>✕</Text>
           </Pressable>
         </View>
@@ -100,9 +100,11 @@ function Generating({ id }: { id: string }) {
         </Text>
       </View>
       {progress.lines?.map((ln, i) => (
-        <Animated.View key={i} entering={FadeInDown.delay(Math.min(i, 12) * 40).duration(300)} style={[styles.genLine, i < progress.voiced ? null : { opacity: 0.45 }]}>
-          <Text style={styles.genSpeaker}>{ln.role === 'narrator' ? '📖' : '🗣️'} {ln.speaker === 'narrator' ? 'Narrator' : ln.speaker}</Text>
-          <Text style={styles.genText} numberOfLines={2}>{ln.text}</Text>
+        <Animated.View key={i} entering={FadeInDown.delay(Math.min(i, 12) * 40).duration(300)} style={styles.genLineWrap}>
+          <View style={[styles.genLine, i < progress.voiced ? null : { opacity: 0.45 }]}>
+            <Text style={styles.genSpeaker}>{ln.role === 'narrator' ? '📖' : '🗣️'} {ln.speaker === 'narrator' ? 'Narrator' : ln.speaker}</Text>
+            <Text style={styles.genText} numberOfLines={2}>{ln.text}</Text>
+          </View>
         </Animated.View>
       ))}
       <GhostButton label="Cancel" onPress={() => { cancelStory(id); closeScreen(); }} style={{ marginTop: S.xl }} />
@@ -206,6 +208,7 @@ function Player({ story }: { story: SavedStory }) {
               key={ln.index}
               onPress={() => playFrom(ln.start)}
               onLayout={(e: LayoutChangeEvent) => (positions.current[ln.index] = e.nativeEvent.layout.y)}
+              accessibilityRole="button"
               accessibilityLabel={`Play from: ${ln.text}`}>
               <Animated.View entering={FadeInUp.delay(Math.min(ln.index, 10) * 35).duration(350)} style={[styles.line, on && styles.lineOn]}>
                 <Text style={[styles.lineSpeaker, { color: colorFor(ln.speaker) }]}>{ln.speaker === 'narrator' ? 'Narrator' : ln.speaker}</Text>
@@ -248,10 +251,10 @@ function Player({ story }: { story: SavedStory }) {
             <Text style={styles.time}>{fmtTime(duration)}</Text>
           </View>
           <View style={styles.controls}>
-            <Pressable onPress={cycleRate} hitSlop={10} style={styles.small}>
+            <Pressable onPress={cycleRate} hitSlop={10} style={styles.small} accessibilityRole="button" accessibilityLabel={`Speed ${rate}×`}>
               <Text style={styles.smallText}>{rate}×</Text>
             </Pressable>
-            <Pressable onPress={() => seek(status.currentTime - 10)} hitSlop={10} style={styles.small} accessibilityLabel="Back 10 seconds">
+            <Pressable onPress={() => seek(status.currentTime - 10)} hitSlop={10} style={styles.small} accessibilityRole="button" accessibilityLabel="Back 10 seconds">
               <Text style={styles.smallText}>−10</Text>
             </Pressable>
             <PressableScale onPress={toggle} scaleTo={0.9} accessibilityLabel={status.playing ? 'Pause' : 'Play'}>
@@ -259,10 +262,10 @@ function Player({ story }: { story: SavedStory }) {
                 {!status.isLoaded ? <ActivityIndicator color="#1A1030" /> : <Text style={styles.playIcon}>{status.playing ? '❚❚' : '▶'}</Text>}
               </LinearGradient>
             </PressableScale>
-            <Pressable onPress={() => seek(status.currentTime + 10)} hitSlop={10} style={styles.small} accessibilityLabel="Forward 10 seconds">
+            <Pressable onPress={() => seek(status.currentTime + 10)} hitSlop={10} style={styles.small} accessibilityRole="button" accessibilityLabel="Forward 10 seconds">
               <Text style={styles.smallText}>+10</Text>
             </Pressable>
-            <Pressable onPress={() => run(() => downloadStory(story))} hitSlop={10} style={styles.small} accessibilityLabel="Download">
+            <Pressable onPress={() => run(() => downloadStory(story))} hitSlop={10} style={styles.small} accessibilityRole="button" accessibilityLabel="Download">
               <Text style={styles.smallText}>⤓</Text>
             </Pressable>
           </View>
@@ -284,7 +287,8 @@ const styles = StyleSheet.create({
   genScroll: { alignItems: 'center', padding: S.xl, paddingBottom: 60 },
   genTitle: { color: C.text, fontSize: 26, fontWeight: '800', fontFamily: F.serif, textAlign: 'center', marginTop: S.lg },
   stage: { color: C.sub, fontSize: 14, marginTop: S.sm, textAlign: 'center' },
-  genLine: { width: '100%', marginTop: S.md, padding: S.md, borderRadius: R.md, backgroundColor: C.card },
+  genLineWrap: { width: '100%', marginTop: S.md },
+  genLine: { padding: S.md, borderRadius: R.md, backgroundColor: C.card },
   genSpeaker: { color: C.amber, fontSize: 12, fontWeight: '700', marginBottom: 2 },
   genText: { color: C.sub, fontSize: 14, lineHeight: 20 },
   playerScroll: { paddingHorizontal: S.lg, paddingBottom: S.xl },

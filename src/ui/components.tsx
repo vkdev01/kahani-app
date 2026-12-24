@@ -43,6 +43,7 @@ export function PressableScale({
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   return (
     <AnimatedPressable
+      accessibilityRole="button"
       {...rest}
       style={[style, animated, rest.disabled ? { opacity: 0.5 } : null]}
       onPressIn={(e) => {
