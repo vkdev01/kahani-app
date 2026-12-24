@@ -2,6 +2,12 @@
 
 A React Native (Expo) app that writes children's stories in **11 Indian languages** and narrates them with **a different voice for every character**, using your own Sarvam AI API key.
 
+[![Kahani demo: picking a language, genre and voices, writing an idea in Hindi, then playing the story with each line highlighted](assets/demo/kahani-demo.jpg)](assets/demo/kahani-demo.mp4)
+
+<sub>A real run in the web preview (47 s, no sound): language and genre, a voice picked with a preview, a Hindi idea typed in, the story written and voiced in about 2 seconds, then played with the spoken line highlighted. [MP4](assets/demo/kahani-demo.mp4)</sub>
+
+**Android APK:** download `Kahani-<version>-arm64.apk` from [Releases](https://github.com/vkdev01/kahani-app/releases) and open it on the phone (allow "install unknown apps" when asked). Android 7.0+, 64-bit ARM (almost every phone from the last ~7 years).
+
 - **Create**: type an idea, or build one from language, genre, theme, length and age. Pick the narrator and up to 3 character voices (with previews), or let Kahani cast them.
 - **Story**: live progress while it's written and voiced, then a player that highlights and follows the line being spoken. Tap any line to jump to it. ±10s, 0.85×/1×/1.15× speed, **Download** and **Share**.
 - **Library**: every story is saved on the phone and plays offline.
@@ -17,7 +23,7 @@ npx expo start
 ```
 
 - **Phone (recommended)**: install **Expo Go** (it must support Expo SDK 58) and scan the QR code. Phone and computer need to be on the same Wi-Fi network; if they aren't, run `npx expo start --tunnel`.
-- **Browser preview**: press `w`. Generation and playback work, but stories are kept in memory only (lost on reload), and delete confirmations and native sharing aren't available.
+- **Browser preview**: press `w`. Generation, voice previews and playback work, but stories are kept in memory only (lost on reload), and delete confirmations and native sharing aren't available.
 - **Simulator / emulator**: press `i` or `a` (needs Xcode or Android Studio).
 
 Add your key in **Settings** (get one at [indus.sarvam.ai](https://indus.sarvam.ai/key-management)).
@@ -69,7 +75,24 @@ npx expo export --platform ios --platform android   # confirms the native bundle
 
 ## Build an installable app
 
-Without Xcode or Android Studio, use Expo's cloud builds:
+**On a Mac or Linux machine, terminal only** (the way the release APK is built):
+
+```bash
+brew install --cask android-commandlinetools          # or download the command-line tools
+export JAVA_HOME=<JDK 17>  ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+yes | sdkmanager --licenses
+sdkmanager --install platform-tools "platforms/android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+
+npm ci
+npx expo prebuild -p android --no-install            # generates android/ (gitignored)
+echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+# -> android/app/build/outputs/apk/release/app-release.apk (~35 MB)
+```
+
+First build ~10 minutes, later builds ~3–4 minutes. The APK is signed with the debug key, which is fine for sideloading but not for the Play Store. `prebuild` rewrites the `android`/`ios` npm scripts; restore them with `git checkout package.json`. Unneeded permissions (overlay, biometrics, shared storage) are blocked in `app.json`.
+
+**Or in Expo's cloud**, without installing anything:
 
 ```bash
 npx eas-cli@latest build --platform android --profile preview   # .apk you can sideload
