@@ -1,0 +1,25 @@
+# Every screen opens, with no API key. Screenshots are for a person (or agent) to look at:
+# an assertion can find text that a see-through or clipped panel has made unreadable.
+appId: dev.vkdev01.kahani
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Kahani"
+    timeout: 60000
+- takeScreenshot: 01-create
+- tapOn: "Settings"
+- assertVisible: "Sarvam API key"
+- takeScreenshot: 02-settings
+- tapOn: "Library"
+- takeScreenshot: 03-library
+- tapOn: "Create"
+- scrollUntilVisible:
+    element: "Narrator: .*"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Narrator: .*"
+- assertVisible: "Narrator voice"
+- takeScreenshot: 04-voice-picker
+- tapOn: "Done"
+- assertNotVisible: "Narrator voice"
