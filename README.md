@@ -34,7 +34,7 @@ Hindi, English, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, P
 
 - Malayalam and Odia have no voices of their own in this SDK version, so they borrow voices from related languages (Telugu/Kannada/Tamil, and Bengali/Hindi). `bulbul:v4-flash` speaks the text correctly with them.
 - Auto-casting prefers voices that fit the genre (kids and story voices for bedtime, suspense voices only for mystery) and the gender the script asks for, borrowing from a related language before breaking gender (Tamil and Punjabi have only male voices).
-- Voice ids are model-specific. **Settings → Voice model** offers bulbul:v4-flash (222 voices) and bulbul:v3 (37 voices); on v3 the app sends the same persona name when v3 has it, otherwise the closest v3 voice of the same gender.
+- Voice ids are model-specific. **Settings → Voice model** offers bulbul:v4-flash (222 voices) and bulbul:v3 (37 voices); on v3 the app sends the same persona name when v3 has it, otherwise another v3 voice of the same gender, and no two voices in a story share a speaker.
 
 ## How a story is made
 

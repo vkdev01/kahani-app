@@ -7,7 +7,7 @@ import Animated, { FadeIn, FadeInDown, FadeInUp, useAnimatedStyle, useSharedValu
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getGenre } from '@/core/genres';
-import { getLanguage, getVoice } from '@/core/voices';
+import { getLanguage, voiceName } from '@/core/voices';
 import { downloadStory, shareStory } from '@/lib/export';
 import { cancelStory, startStory, useJob } from '@/lib/jobs';
 import { deleteStory, storyAudioUri, useStory, type SavedStory } from '@/lib/library';
@@ -197,7 +197,7 @@ function Player({ story }: { story: SavedStory }) {
             {cast.map(([speaker, voice]) => (
               <View key={speaker} style={[styles.castChip, { borderColor: colorFor(speaker) }]}>
                 <Text style={[styles.castName, { color: colorFor(speaker) }]}>{speaker === 'narrator' ? 'Narrator' : speaker}</Text>
-                <Text style={styles.castVoice}>{getVoice(voice)?.name ?? voice}</Text>
+                <Text style={styles.castVoice}>{voiceName(voice)}</Text>
               </View>
             ))}
           </View>

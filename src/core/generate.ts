@@ -1,7 +1,8 @@
 /** Story generation pipeline: script -> cast -> voice each line (in parallel) -> join. */
 
-import { chat, tts, type SarvamConfig } from './sarvam.ts';
+import { chat, DEFAULT_TTS_MODEL, tts, type SarvamConfig } from './sarvam.ts';
 import { assignVoices, buildMessages, parseScript, type CastLine, type StoryRequest } from './script.ts';
+import { speakersForCast } from './voices.ts';
 import { joinWavs, durationSeconds, parseWav } from './wav.ts';
 
 export type Stage = 'writing' | 'voicing' | 'mixing' | 'done';
@@ -55,7 +56,10 @@ export async function generateStory(
   const reply = await chat(cfg, buildMessages(req));
   check();
   const { title, lines } = parseScript(reply);
-  const cast = assignVoices(lines, req);
+  const assigned = assignVoices(lines, req);
+  // Each line records the voice that actually speaks it, which differs from the pick on bulbul:v3.
+  const speakers = speakersForCast(assigned.map((ln) => ln.voice), cfg.ttsModel || DEFAULT_TTS_MODEL);
+  const cast = assigned.map((ln) => ({ ...ln, voice: speakers.get(ln.voice)! }));
   onProgress({ stage: 'voicing', title, lines: cast, voiced: 0, total: cast.length });
 
   let voiced = 0;

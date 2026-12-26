@@ -5,7 +5,7 @@ import { generateStory } from '../src/core/generate.ts';
 import { GENRES } from '../src/core/genres.ts';
 import { assignVoices, buildMessages, castingPool, parseScript } from '../src/core/script.ts';
 import { tts } from '../src/core/sarvam.ts';
-import { getVoice, LANGUAGES, speakerForModel, VOICES, voicesFor } from '../src/core/voices.ts';
+import { getVoice, LANGUAGES, speakerForModel, speakersForCast, VOICES, voicesFor } from '../src/core/voices.ts';
 import { buildWav, durationSeconds, joinWavs, parseWav } from '../src/core/wav.ts';
 
 const tone = (samples: number, value = 1000) => {
@@ -162,6 +162,46 @@ test('bulbul:v3 gets a v3 speaker name; v4-flash keeps the voice id', () => {
   // Different characters do not all collapse onto one v3 voice.
   const ids = ['kunal_hi_kids', 'chhavi_hi_kids', 'kabir_hi_conversational', 'simran_hi_conversation'];
   assert.ok(new Set(ids.map((id) => speakerForModel(id, 'bulbul:v3'))).size >= 2);
+});
+
+test('bulbul:v3 keeps gender: dev and advait are male voices', () => {
+  assert.equal(speakerForModel('dev_en_conversational', 'bulbul:v3'), 'dev');
+  assert.equal(speakerForModel('advait_hi_character', 'bulbul:v3'), 'advait');
+  const female = VOICES.filter((v) => v.gender === 'female').map((v) => speakerForModel(v.id, 'bulbul:v3'));
+  assert.ok(!female.includes('dev') && !female.includes('advait'));
+});
+
+test('voices that differ in a cast stay different on bulbul:v3', () => {
+  const genders = [['female', 'male', 'female'], ['male', 'female', 'male'], ['female', 'female', 'female'], ['male', 'male', 'male']] as const;
+  for (const { code } of LANGUAGES) {
+    for (const { id: genre } of GENRES) {
+      for (const g of genders) {
+        const lines = [{ speaker: 'narrator', text: 'a' }, ...g.map((gender, i) => ({ speaker: `c${i}`, gender, text: 'b' }))];
+        const ids = [...new Set(assignVoices(lines, { language: code, genre, length: 'short' }).map((l) => l.voice))];
+        const speakers = speakersForCast(ids, 'bulbul:v3');
+        assert.equal(new Set(speakers.values()).size, ids.length, `${code} ${genre}: ${[...speakers].join(' ')}`);
+      }
+    }
+  }
+});
+
+test('a bulbul:v3 story records the speakers that are actually used', async () => {
+  const sent: string[] = [];
+  const fetchImpl = (async (url: string, init: any) => {
+    const body = JSON.parse(init.body);
+    if (url.endsWith('/v2/chat/completions')) {
+      return new Response(JSON.stringify({ choices: [{ message: { content: '[title] T\n[narrator] a\n[Amma|f] b' } }] }));
+    }
+    sent.push(body.speaker);
+    return new Response(JSON.stringify({ audios: [btoa(String.fromCharCode(...tone(2400)))] }));
+  }) as typeof fetch;
+  const story = await generateStory(
+    { apiKey: 'k', fetchImpl, ttsModel: 'bulbul:v3' },
+    { language: 'ta-IN', genre: 'bedtime', length: 'short', characterVoices: ['chaitra_kn_narration'] },
+  );
+  assert.deepEqual(story.lines.map((l) => l.voice), sent);
+  assert.equal(sent[0], 'gokul');
+  assert.notEqual(sent[1], 'dev');
 });
 
 test('tts sends the mapped speaker when the voice model is bulbul:v3', async () => {

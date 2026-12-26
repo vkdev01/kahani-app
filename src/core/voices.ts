@@ -80,22 +80,51 @@ export const TTS_MODELS = [
 
 // bulbul:v3 has 37 short speaker names; bulbul:v4-flash voice ids do not work on it.
 const V3_SPEAKERS: Record<Gender, readonly string[]> = {
-  female: ['dev', 'ishita', 'kavitha', 'kavya', 'neha', 'pooja', 'priya', 'ritu', 'roopa', 'rupali', 'shreya', 'shruti', 'simran', 'suhani', 'tanya'],
-  male: ['aayan', 'aditya', 'amit', 'anand', 'ashutosh', 'gokul', 'kabir', 'manan', 'mani', 'mohit', 'rahul', 'ratan', 'rehan', 'rohan', 'shubh', 'soham', 'sumit', 'sunny', 'tarun', 'varun', 'vijay'],
+  female: ['ishita', 'kavitha', 'kavya', 'neha', 'pooja', 'priya', 'ritu', 'roopa', 'rupali', 'shreya', 'shruti', 'simran', 'suhani', 'tanya'],
+  male: ['aayan', 'aditya', 'advait', 'amit', 'anand', 'ashutosh', 'dev', 'gokul', 'kabir', 'manan', 'mani', 'mohit', 'rahul', 'ratan', 'rehan', 'rohan', 'shubh', 'soham', 'sumit', 'sunny', 'tarun', 'varun', 'vijay'],
+};
+
+const personaOf = (voiceId: string) => voiceId.split('_')[0];
+
+const v3Pool = (voiceId: string): readonly string[] => {
+  const gender = getVoice(voiceId)?.gender;
+  return gender ? V3_SPEAKERS[gender] : [...V3_SPEAKERS.female, ...V3_SPEAKERS.male];
 };
 
 /**
  * The speaker id to send for this TTS model. bulbul:v4-flash takes the voice id as it is;
  * on bulbul:v3 the same persona name is used when v3 has it, otherwise a v3 voice of the
- * same gender, picked from the id so that different characters stay different voices.
+ * same gender picked from the id. Speakers in `taken` are avoided.
  */
-export function speakerForModel(voiceId: string, model: string): string {
+export function speakerForModel(voiceId: string, model: string, taken: ReadonlySet<string> = new Set()): string {
   if (model !== 'bulbul:v3') return voiceId;
-  const name = voiceId.split('_')[0];
-  const gender = getVoice(voiceId)?.gender;
-  const pool: readonly string[] = gender ? V3_SPEAKERS[gender] : [...V3_SPEAKERS.female, ...V3_SPEAKERS.male];
-  if (pool.includes(name)) return name;
+  const pool = v3Pool(voiceId);
+  const name = personaOf(voiceId);
+  if (pool.includes(name) && !taken.has(name)) return name;
+  const free = pool.filter((s) => !taken.has(s));
+  const from = free.length ? free : pool;
   let hash = 0;
   for (let i = 0; i < voiceId.length; i++) hash = (hash * 31 + voiceId.charCodeAt(i)) >>> 0;
-  return pool[hash % pool.length];
+  return from[hash % from.length];
 }
+
+/** Speakers for a whole story: voices that differ in the cast stay different on every model. */
+export function speakersForCast(voiceIds: readonly string[], model: string): Map<string, string> {
+  const ids = [...new Set(voiceIds)];
+  const speakers = new Map<string, string>();
+  const taken = new Set<string>();
+  const give = (id: string, speaker: string) => {
+    speakers.set(id, speaker);
+    taken.add(speaker);
+  };
+  // Personas the model really has go first, so a stand-in never takes their voice.
+  for (const id of ids) {
+    const name = personaOf(id);
+    if (model === 'bulbul:v3' && v3Pool(id).includes(name) && !taken.has(name)) give(id, name);
+  }
+  for (const id of ids) if (!speakers.has(id)) give(id, speakerForModel(id, model, taken));
+  return speakers;
+}
+
+/** Display name for a voice id, or for a bare bulbul:v3 speaker name. */
+export const voiceName = (id: string): string => getVoice(id)?.name ?? titleCase(id);
