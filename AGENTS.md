@@ -1,5 +1,10 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Skills and testing
+
+Read the matching skill in `.agents/skills/` before you start: `expo-app-development` to write code,
+`expo-app-testing` before calling anything done, `android-device-testing` for anything visible or native.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo SDK, Expo Services, or React Native API:
