@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kahani",
     "slug": "kahani-app",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kahani",
@@ -21,6 +21,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "dev.vkdev01.kahani",
+      "versionCode": 2,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.USE_BIOMETRIC",
