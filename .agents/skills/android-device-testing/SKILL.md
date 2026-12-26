@@ -34,6 +34,10 @@ A green run only means the flows passed and the app logged no crash. Then:
 2. Search `logcat.txt` for `ReactNativeJS`. Warnings often explain a wrong screen.
 3. If your change is not visible in any screenshot, add a flow step that shows it and run again.
 
+The CI emulator is slow and has system animations turned off, which real users also do. A screen
+that is blank or half-drawn only there is usually a real bug, not a flaky test: look before you re-run.
+A failed package download while the emulator is being installed is flaky: re-run that.
+
 ## Writing flows
 
 Flows are YAML files in `.maestro/`. See https://docs.maestro.dev/.

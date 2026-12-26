@@ -29,6 +29,8 @@ description: Use when writing or changing code in a React Native or Expo app (sc
 - **Android blur.** `expo-blur` only blurs on Android when given a `blurTarget`
   (`BlurTargetView`). Without it you get a faint tint and the screen behind shows through.
   Use a solid background on Android unless you set the target up and see it working.
+- **"Remove animations" on slow Android phones.** A Reanimated `entering` animation can leave
+  its view invisible, so whole screens stay blank. Skip `entering` when `useReducedMotion()` is true.
 - **iOS-only styling.** `borderCurve: 'continuous'` and Liquid Glass (`expo-glass-effect`, iOS 26+)
   do nothing on Android. Always provide a fallback and check how the fallback looks.
 - **React Compiler caching.** A value read during render from something React does not track
