@@ -11,7 +11,7 @@ import { getLanguage, voiceName } from '@/core/voices';
 import { downloadStory, shareStory } from '@/lib/export';
 import { cancelStory, startStory, useJob } from '@/lib/jobs';
 import { deleteStory, storyAudioUri, useStory, type SavedStory } from '@/lib/library';
-import { Banner, fmtTime, GhostButton, Glass, GradientButton, PressableScale, ProgressBar, tap } from '@/ui/components';
+import { Banner, fmtTime, GhostButton, Glass, GradientButton, PressableScale, ProgressBar, tap, useEntrance } from '@/ui/components';
 import { C, F, GRADIENTS, R, S, SPEAKER_COLORS, SQUIRCLE } from '@/ui/theme';
 
 // Opened from a link or after a reload there is no screen to go back to.
@@ -52,6 +52,7 @@ const STAGE_TEXT = {
 };
 
 function Generating({ id }: { id: string }) {
+  const entrance = useEntrance();
   const job = useJob(id)!;
   const { progress, error, request } = job;
   const lang = getLanguage(request.language);
@@ -100,7 +101,7 @@ function Generating({ id }: { id: string }) {
         </Text>
       </View>
       {progress.lines?.map((ln, i) => (
-        <Animated.View key={i} entering={FadeInDown.delay(Math.min(i, 12) * 40).duration(300)} style={styles.genLineWrap}>
+        <Animated.View key={i} entering={entrance(FadeInDown.delay(Math.min(i, 12) * 40).duration(300))} style={styles.genLineWrap}>
           <View style={[styles.genLine, i < progress.voiced ? null : { opacity: 0.45 }]}>
             <Text style={styles.genSpeaker}>{ln.role === 'narrator' ? '📖' : '🗣️'} {ln.speaker === 'narrator' ? 'Narrator' : ln.speaker}</Text>
             <Text style={styles.genText} numberOfLines={2}>{ln.text}</Text>
@@ -115,6 +116,7 @@ function Generating({ id }: { id: string }) {
 const RATES = [1, 0.85, 1.15];
 
 function Player({ story }: { story: SavedStory }) {
+  const entrance = useEntrance();
   const player = useAudioPlayer({ uri: storyAudioUri(story.id) }, { updateInterval: 200 });
   const status = useAudioPlayerStatus(player);
   const [rate, setRate] = useState(1);
@@ -188,7 +190,7 @@ function Player({ story }: { story: SavedStory }) {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView ref={scroll} contentContainerStyle={styles.playerScroll} showsVerticalScrollIndicator={false}>
-        <Animated.View entering={FadeIn.duration(500)} style={styles.header}>
+        <Animated.View entering={entrance(FadeIn.duration(500))} style={styles.header}>
           <Text style={styles.meta}>
             {genre.emoji} {genre.label} · {lang.native} · {fmtTime(story.seconds)}
           </Text>
@@ -214,7 +216,7 @@ function Player({ story }: { story: SavedStory }) {
               onLayout={(e: LayoutChangeEvent) => (positions.current[ln.index] = e.nativeEvent.layout.y)}
               accessibilityRole="button"
               accessibilityLabel={`Play from: ${ln.text}`}>
-              <Animated.View entering={FadeInUp.delay(Math.min(ln.index, 10) * 35).duration(350)} style={[styles.line, on && styles.lineOn]}>
+              <Animated.View entering={entrance(FadeInUp.delay(Math.min(ln.index, 10) * 35).duration(350))} style={[styles.line, on && styles.lineOn]}>
                 <Text style={[styles.lineSpeaker, { color: colorFor(ln.speaker) }]}>{ln.speaker === 'narrator' ? 'Narrator' : ln.speaker}</Text>
                 <Text style={[styles.lineText, ln.role === 'narrator' && styles.narration, on && { color: C.text }]}>{ln.text}</Text>
               </Animated.View>
@@ -241,7 +243,7 @@ function Player({ story }: { story: SavedStory }) {
         </View>
       </ScrollView>
 
-      <Animated.View entering={FadeInUp.duration(400)}>
+      <Animated.View entering={entrance(FadeInUp.duration(400))}>
         <Glass style={styles.dock}>
           <Pressable
             onLayout={(e) => setBarWidth(e.nativeEvent.layout.width || 1)}

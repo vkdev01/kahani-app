@@ -9,7 +9,7 @@ import { BUILD_GENRES, GENRES, getGenre, LENGTHS, type LengthId } from '@/core/g
 import { getLanguage, getVoice, LANGUAGES } from '@/core/voices';
 import { startStory } from '@/lib/jobs';
 import { savePrefs, useSettings } from '@/lib/settings';
-import { Banner, Chip, GradientButton, PressableScale, Section, Title } from '@/ui/components';
+import { Banner, Chip, GradientButton, PressableScale, Section, Title, useEntrance } from '@/ui/components';
 import { C, GRADIENTS, R, S, SQUIRCLE } from '@/ui/theme';
 import { VoicePicker } from '@/ui/voice-picker';
 
@@ -18,6 +18,7 @@ const AGES = [3, 5, 7, 9, 12];
 const MAX_CHARACTERS = 3;
 
 export default function CreateScreen() {
+  const entrance = useEntrance();
   const { apiKey, prefs } = useSettings();
   const [mode, setModeState] = useState<Mode>('build');
   const [genre, setGenre] = useState('bedtime');
@@ -75,7 +76,7 @@ export default function CreateScreen() {
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            <Animated.View entering={FadeInDown.duration(500)} style={styles.hero}>
+            <Animated.View entering={entrance(FadeInDown.duration(500))} style={styles.hero}>
               <Text style={styles.moon}>🌙</Text>
               <Title>Kahani</Title>
               <Text style={styles.tagline}>Stories in 11 Indian languages, with a voice for every character.</Text>
@@ -94,7 +95,7 @@ export default function CreateScreen() {
             </View>
 
             {mode === 'prompt' ? (
-              <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(150)}>
+              <Animated.View entering={entrance(FadeIn.duration(250))} exiting={FadeOut.duration(150)}>
                 <Section title="What should the story be about?" hint="Write in any language. Your idea sets the story; pick a genre only to steer the mood.">
                   <TextInput
                     value={prompt}
@@ -126,7 +127,7 @@ export default function CreateScreen() {
             </Section>
 
             {mode === 'build' ? (
-              <Animated.View layout={LinearTransition} entering={FadeIn.duration(250)}>
+              <Animated.View layout={LinearTransition} entering={entrance(FadeIn.duration(250))}>
                 <Section title="Theme" hint="Pick one, write your own, or leave it to Kahani." delay={180}>
                   <View style={styles.wrap}>
                     {g.themes.map((t) => (
@@ -163,7 +164,7 @@ export default function CreateScreen() {
               </View>
             </Section>
 
-            <Animated.View entering={FadeInDown.delay(380).duration(400)}>
+            <Animated.View entering={entrance(FadeInDown.delay(380).duration(400))}>
               <GradientButton label="Tell me a story" icon="✨" onPress={go} disabled={!canGo} />
               <Text style={styles.cost}>
                 About ₹{length === 'short' ? '1–2' : length === 'medium' ? '2–3' : '3–5'} of Sarvam credits per story

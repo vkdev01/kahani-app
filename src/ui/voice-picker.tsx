@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getLanguage, voicesFor, type Gender, type Voice } from '@/core/voices';
 import { previewUri } from '@/lib/preview';
 
-import { Chip, Glass, PressableScale, tap } from './components';
+import { Chip, Glass, PressableScale, tap, useEntrance } from './components';
 import { C, R, S, SQUIRCLE } from './theme';
 
 type Row = { kind: 'header'; title: string } | { kind: 'voice'; voice: Voice; borrowed: boolean } | { kind: 'auto' };
@@ -38,6 +38,7 @@ export function VoicePicker({
   const [error, setError] = useState<string>();
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
+  const entrance = useEntrance();
 
   const rows = useMemo<Row[]>(() => {
     const { own, borrowed } = voicesFor(language);
@@ -81,9 +82,9 @@ export function VoicePicker({
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={close}>
-      <Animated.View entering={FadeIn.duration(200)} style={styles.backdrop}>
+      <Animated.View entering={entrance(FadeIn.duration(200))} style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close" />
-        <Animated.View entering={SlideInDown.duration(240).easing(Easing.out(Easing.cubic))} style={[styles.sheet, { paddingBottom: insets.bottom + S.md }]}>
+        <Animated.View entering={entrance(SlideInDown.duration(240).easing(Easing.out(Easing.cubic)))} style={[styles.sheet, { paddingBottom: insets.bottom + S.md }]}>
           <Glass style={[StyleSheet.absoluteFill, styles.sheetGlass]} />
           <View style={styles.grabber} />
           <View style={styles.head}>

@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { getGenre } from '@/core/genres';
 import { getLanguage } from '@/core/voices';
 import { deleteStory, useLibrary, type SavedStory } from '@/lib/library';
-import { fmtTime, GradientButton, PressableScale, Title } from '@/ui/components';
+import { fmtTime, GradientButton, PressableScale, Title, useEntrance } from '@/ui/components';
 import { C, GRADIENTS, R, S, SQUIRCLE } from '@/ui/theme';
 
 const when = (ts: number) => {
@@ -18,6 +18,7 @@ const when = (ts: number) => {
 };
 
 export default function LibraryScreen() {
+  const entrance = useEntrance();
   const stories = useLibrary();
 
   const confirmDelete = (s: SavedStory) =>
@@ -40,7 +41,7 @@ export default function LibraryScreen() {
             </View>
           }
           ListEmptyComponent={
-            <Animated.View entering={FadeInDown.duration(500)} style={styles.empty}>
+            <Animated.View entering={entrance(FadeInDown.duration(500))} style={styles.empty}>
               <Text style={styles.emptyEmoji}>📚</Text>
               <Text style={styles.emptyTitle}>No stories yet</Text>
               <Text style={styles.emptyText}>Stories you make are saved here, ready to play offline, download or share.</Text>
@@ -51,7 +52,7 @@ export default function LibraryScreen() {
             const g = getGenre(item.request.genre);
             const characters = new Set(item.lines.filter((l) => l.role === 'character').map((l) => l.speaker)).size;
             return (
-              <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 50).duration(400)} layout={LinearTransition.springify()}>
+              <Animated.View entering={entrance(FadeInDown.delay(Math.min(index, 8) * 50).duration(400))} layout={LinearTransition.springify()}>
                 <PressableScale
                   onPress={() => router.push({ pathname: '/story/[id]', params: { id: item.id } })}
                   onLongPress={() => confirmDelete(item)}

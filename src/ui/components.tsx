@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import Animated, {
   FadeInDown,
+  useReducedMotion,
   interpolateColor,
   useAnimatedStyle,
   useSharedValue,
@@ -118,9 +119,19 @@ export function Chip({ label, selected, onPress, sub }: { label: string; selecte
   );
 }
 
+/**
+ * Wrap every `entering` animation in this. With "Remove animations" on, Reanimated can leave an
+ * entering view invisible on slow Android phones, so those users get no animation at all.
+ */
+export function useEntrance() {
+  const reduced = useReducedMotion();
+  return <T,>(animation: T) => (reduced ? undefined : animation);
+}
+
 export function Section({ title, hint, children, delay = 0, right }: { title: string; hint?: string; children: ReactNode; delay?: number; right?: ReactNode }) {
+  const entrance = useEntrance();
   return (
-    <Animated.View entering={FadeInDown.delay(delay).duration(420)} style={styles.section}>
+    <Animated.View entering={entrance(FadeInDown.delay(delay).duration(420))} style={styles.section}>
       <View style={styles.sectionHead}>
         <View style={{ flex: 1 }}>
           <Text style={styles.sectionTitle}>{title}</Text>
@@ -183,8 +194,9 @@ export function Title({ children, style }: { children: ReactNode; style?: StyleP
 }
 
 export function Banner({ text, action, onPress, tone = 'info' }: { text: string; action?: string; onPress?: () => void; tone?: 'info' | 'error' }) {
+  const entrance = useEntrance();
   return (
-    <Animated.View entering={FadeInDown.duration(300)} style={[styles.banner, tone === 'error' && styles.bannerError]}>
+    <Animated.View entering={entrance(FadeInDown.duration(300))} style={[styles.banner, tone === 'error' && styles.bannerError]}>
       <Text style={styles.bannerText}>{text}</Text>
       {action && onPress ? (
         <Pressable onPress={onPress} hitSlop={8}>

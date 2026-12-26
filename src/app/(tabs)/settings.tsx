@@ -9,7 +9,7 @@ import { DEFAULT_CHAT_MODEL, DEFAULT_TTS_MODEL, verifyKey } from '@/core/sarvam'
 import { LANGUAGES, TTS_MODELS } from '@/core/voices';
 import { deleteAllStories, libraryBytes, useLibrary } from '@/lib/library';
 import { maskKey, saveApiKey, savePrefs, sarvamConfig, useSettings } from '@/lib/settings';
-import { Card, Chip, GhostButton, GradientButton, Section, Title } from '@/ui/components';
+import { Card, Chip, GhostButton, GradientButton, Section, Title, useEntrance } from '@/ui/components';
 import { C, GRADIENTS, S } from '@/ui/theme';
 
 type Check = { state: 'idle' } | { state: 'checking' } | { state: 'ok' } | { state: 'error'; message: string };
@@ -23,6 +23,7 @@ const CHAT_MODELS = [
 ];
 
 export default function SettingsScreen() {
+  const entrance = useEntrance();
   const { apiKey, prefs } = useSettings();
   const stories = useLibrary();
   const [draft, setDraft] = useState('');
@@ -70,7 +71,7 @@ export default function SettingsScreen() {
             <Section title="Sarvam API key" hint="Stored in this phone’s secure keychain. Requests go straight to api.sarvam.ai.">
               <Card>
                 {editing ? (
-                  <Animated.View entering={FadeIn.duration(200)}>
+                  <Animated.View entering={entrance(FadeIn.duration(200))}>
                     <View style={styles.keyRow}>
                       <TextInput
                         value={draft}
