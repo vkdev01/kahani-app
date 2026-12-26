@@ -120,7 +120,7 @@ export default function SettingsScreen() {
               </View>
             </Section>
 
-            <Section title="Story writer" hint="The Sarvam model that writes the script.">
+            <Section title="Story writer" hint="The model that writes the script, served by Sarvam.">
               <View style={styles.wrap}>
                 {CHAT_MODELS.map((m) => (
                   <Chip key={m.id} label={m.label} sub={m.sub} selected={prefs.chatModel === m.id} onPress={() => savePrefs({ chatModel: m.id })} />
@@ -128,7 +128,7 @@ export default function SettingsScreen() {
               </View>
             </Section>
 
-            <Section title="Voice model" hint="Bulbul v4 Flash has 222 voices; v3 has 37, so on v3 each voice uses the closest v3 voice of the same gender.">
+            <Section title="Voice model" hint="Bulbul v4 Flash has 222 voices; v3 has 37, so on v3 some voices are replaced by another of the same gender.">
               <View style={styles.wrap}>
                 {TTS_MODELS.map((m) => (
                   <Chip
@@ -156,7 +156,7 @@ export default function SettingsScreen() {
             </Section>
 
             <Text style={styles.footer}>
-              Kahani {Constants.expoConfig?.version ?? ''} · Built with Sarvam AI{'\n'}Story text by Sarvam 105B · Voices by Bulbul
+              Kahani {Constants.expoConfig?.version ?? ''} · Built with Sarvam AI{'\n'}Story text by {CHAT_MODELS.find((m) => m.id === prefs.chatModel)?.label ?? prefs.chatModel} · Voices by Bulbul
             </Text>
           </ScrollView>
         </KeyboardAvoidingView>
