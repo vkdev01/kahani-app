@@ -144,8 +144,8 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 const liquidGlass = isLiquidGlassAvailable();
 
 /**
- * Frosted glass surface. On iOS 26+ this is the native Liquid Glass material;
- * everywhere else it is a blurred, translucent panel so the look survives on Android and web.
+ * Frosted glass surface: native Liquid Glass on iOS 26+, a blur on older iOS. Android and
+ * web get a solid panel: without real blur, text behind the panel shows through it.
  * Renders behind its children, so give it a `style` that fills the surface you are building.
  */
 export function Glass({ children, style, intensity = 30 }: { children?: ReactNode; style?: StyleProp<ViewStyle>; intensity?: number }) {
@@ -156,8 +156,9 @@ export function Glass({ children, style, intensity = 30 }: { children?: ReactNod
       </GlassView>
     );
   }
+  if (Platform.OS !== 'ios') return <View style={[styles.solidGlass, style]}>{children}</View>;
   return (
-    <BlurView intensity={intensity} tint="dark" blurMethod="dimezisBlurViewSdk31Plus" style={style}>
+    <BlurView intensity={intensity} tint="dark" style={style}>
       {children}
     </BlurView>
   );
@@ -214,6 +215,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: C.text, fontSize: 17, fontWeight: '700' },
   sectionHint: { color: C.faint, fontSize: 13, marginTop: 2 },
   card: { borderRadius: R.lg, padding: S.lg, borderWidth: 1, borderColor: C.line, ...SQUIRCLE },
+  solidGlass: { backgroundColor: C.bg },
   track: { backgroundColor: C.line, overflow: 'hidden', width: '100%' },
   title: { color: C.text, fontSize: 34, fontWeight: '800', fontFamily: F.serif },
   banner: { flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md, borderRadius: R.md, backgroundColor: 'rgba(140,124,255,0.16)', borderWidth: 1, borderColor: 'rgba(140,124,255,0.4)', marginBottom: S.lg, ...SQUIRCLE },
